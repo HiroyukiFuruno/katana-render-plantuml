@@ -46,6 +46,9 @@ plantuml-compare-ci min_score='100' output='tmp/plantuml-compare-ci': plantuml-i
     @set -euo pipefail; \
       binary="${CARGO_TARGET_DIR:-target}/debug/plantuml"; \
       if [ ! -x "$binary" ] && [ -x "$binary.exe" ]; then binary="$binary.exe"; fi; \
-      bun run scripts/plantuml/fixture-render.ts --fixtures "{{FIXTURES}}" --output "{{output}}/rendered" --renderer "$binary"; \
-      bun run scripts/plantuml/rasterize-reference.ts --input "{{output}}/rendered" --output "{{output}}/rendered-browser" --theme dark; \
-      bun run scripts/plantuml/reference-compare.ts --fixtures "{{FIXTURES}}" --official "{{FIXTURES}}/official-dark-v{{PLANTUML_JAR_VERSION}}" --katana "{{output}}/rendered-browser" --output "{{output}}/comparison" --min-score "{{min_score}}"
+      mkdir -p "{{output}}"; \
+      run_dir="$(mktemp -d "{{output}}/run.XXXXXXXX")"; \
+      echo "PlantUML comparison output: $run_dir"; \
+      bun run scripts/plantuml/fixture-render.ts --fixtures "{{FIXTURES}}" --output "$run_dir/rendered" --renderer "$binary"; \
+      bun run scripts/plantuml/rasterize-reference.ts --input "$run_dir/rendered" --output "$run_dir/rendered-browser" --theme dark; \
+      bun run scripts/plantuml/reference-compare.ts --fixtures "{{FIXTURES}}" --official "{{FIXTURES}}/official-dark-v{{PLANTUML_JAR_VERSION}}" --katana "$run_dir/rendered-browser" --output "$run_dir/comparison" --min-score "{{min_score}}"
