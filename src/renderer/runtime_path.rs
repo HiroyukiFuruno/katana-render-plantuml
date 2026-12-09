@@ -54,8 +54,8 @@ mod tests {
     }
 
     #[test]
-    fn plantuml_cache_root_uses_the_versioned_jar_path() -> Result<(), String> {
-        let _guard = env_guard()?;
+    fn plantuml_cache_root_uses_the_versioned_jar_path() {
+        let _guard = env_guard().expect("acquire the PlantUML environment lock");
         let jar_keys = ["KRR_PLANTUML_JAR", "KDR_PLANTUML_JAR", "PLANTUML_JAR"];
         let original = jar_keys.map(std::env::var_os);
         let cache = tempfile::tempdir().expect("temporary cache root");
@@ -68,7 +68,7 @@ mod tests {
                 None,
                 Some(cache.path().to_path_buf()),
             )
-            .map_err(|error| format!("resolve PlantUML cache path: {error:?}"))?
+            .expect("resolve the PlantUML cache path")
         };
         assert_eq!(
             path,
@@ -80,6 +80,5 @@ mod tests {
         for (key, expected) in jar_keys.into_iter().zip(original) {
             assert_eq!(std::env::var_os(key), expected, "restored {key}");
         }
-        Ok(())
     }
 }
