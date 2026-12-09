@@ -35,7 +35,7 @@ impl RuntimePathResolver {
 #[cfg(test)]
 mod tests {
     use super::RuntimePathResolver;
-    use crate::markdown::plantuml_renderer::test_support::{env_guard, EnvOverride};
+    use crate::markdown::plantuml_renderer::test_support::{EnvOverride, env_guard};
     use crate::renderer::api::{DiagramKind, RenderError};
 
     #[test]
