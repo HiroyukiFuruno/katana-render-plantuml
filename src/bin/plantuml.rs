@@ -101,7 +101,7 @@ fn run(action: DiagramAction) -> Result<(), String> {
         cache_dir,
         source_options,
     } = action;
-    validate_input_options(&source_options)?;
+    validate_input_options(&source_options, DiagramKind::PlantUml)?;
     RenderInputFactory::validate_runtime_options(
         DiagramKind::PlantUml,
         runtime.as_ref(),
@@ -117,13 +117,12 @@ fn run(action: DiagramAction) -> Result<(), String> {
         theme_mode,
         cache_dir.clone(),
     )?;
-    let renderer = match (runtime, cache_dir) {
-        (Some(path), None) => PlantUmlRenderer::with_runtime_path(path),
-        (None, Some(path)) => PlantUmlRenderer::with_cache_dir(path),
-        (None, None) => {
-            PlantUmlRenderer::with_runtime_path(PlantUmlRendererOps::default_jar_path())
-        }
-        (Some(_), Some(_)) => unreachable!("runtime/cache validation ran before selection"),
+    let renderer = if let Some(path) = runtime {
+        PlantUmlRenderer::with_runtime_path(path)
+    } else if let Some(path) = cache_dir {
+        PlantUmlRenderer::with_cache_dir(path)
+    } else {
+        PlantUmlRenderer::with_runtime_path(PlantUmlRendererOps::default_jar_path())
     };
     let input = RenderInput {
         kind: DiagramKind::PlantUml,
@@ -146,10 +145,11 @@ fn run(action: DiagramAction) -> Result<(), String> {
     }
 }
 
-fn validate_input_options(options: &DiagramSourceOptions) -> Result<(), String> {
-    if options.input_format != DiagramInputFormat::Auto
-        || options.render_attestation.is_some()
-        || options.attempt_token.is_some()
+fn validate_input_options(options: &DiagramSourceOptions, kind: DiagramKind) -> Result<(), String> {
+    if kind != DiagramKind::Mermaid
+        && (options.input_format != DiagramInputFormat::Auto
+            || options.render_attestation.is_some()
+            || options.attempt_token.is_some())
     {
         return Err("--input-format and render attestation are supported only for mermaid".into());
     }
@@ -292,3 +292,7 @@ impl PlantUmlMarkdownOps {
         MermaidMarkdownOps::extract_for_languages(source, &["plantuml"])
     }
 }
+
+#[cfg(test)]
+#[path = "plantuml/tests.rs"]
+mod tests;

@@ -102,6 +102,19 @@ mod tests {
         assert!(PlantUmlRenderer::available_themes().contains(&"cyborg"));
     }
 
+    #[test]
+    fn renderer_rejects_non_plantuml_input_before_runtime_access() {
+        let renderer = PlantUmlRenderer::with_runtime_path("missing-plantuml.jar".into());
+        let result = renderer.render(&RenderInput {
+            kind: DiagramKind::Mermaid,
+            source: "graph TD; A-->B".to_string(),
+            config: RenderConfig::default(),
+            policy: RenderPolicy::default(),
+            context: RenderContext::default(),
+        });
+        assert!(matches!(result, Err(RenderError::UnsupportedKind)));
+    }
+
     #[rstest::rstest]
     #[case::theme("plantuml_theme", "bad theme")]
     #[case::cache_path("plantuml_cache_dir", "/tmp/krr\ncache")]

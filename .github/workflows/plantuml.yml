@@ -105,6 +105,8 @@ jobs:
         run: cargo clippy --locked --all-targets -- -D warnings
 
       - name: Run Rust tests
+        env:
+          KRR_PLANTUML_REQUIRE_FIXTURES: '1'
         run: just plantuml-test
 
       - name: Run CLI smoke

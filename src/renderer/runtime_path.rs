@@ -31,3 +31,54 @@ impl RuntimePathResolver {
         )
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::RuntimePathResolver;
+    use crate::markdown::plantuml_renderer::test_support::{EnvOverride, env_guard};
+    use crate::renderer::api::{DiagramKind, RenderError};
+
+    #[test]
+    fn explicit_runtime_path_is_returned_without_kind_resolution() {
+        let path = RuntimePathResolver::resolve(DiagramKind::Mermaid, Some("runtime.js".into()))
+            .expect("explicit runtime path");
+        assert_eq!(path, std::path::PathBuf::from("runtime.js"));
+    }
+
+    #[test]
+    fn non_plantuml_without_runtime_is_rejected() {
+        assert!(matches!(
+            RuntimePathResolver::resolve(DiagramKind::Mermaid, None),
+            Err(RenderError::UnsupportedKind)
+        ));
+    }
+
+    #[test]
+    fn plantuml_cache_root_uses_the_versioned_jar_path() {
+        let _guard = env_guard().expect("acquire the PlantUML environment lock");
+        let jar_keys = ["KRR_PLANTUML_JAR", "KDR_PLANTUML_JAR", "PLANTUML_JAR"];
+        let original = jar_keys.map(std::env::var_os);
+        let cache = tempfile::tempdir().expect("temporary cache root");
+        let path = {
+            let _krr_jar = EnvOverride::unset(jar_keys[0]);
+            let _kdr_jar = EnvOverride::unset(jar_keys[1]);
+            let _plantuml_jar = EnvOverride::unset(jar_keys[2]);
+            RuntimePathResolver::resolve_with_plantuml_cache_dir(
+                DiagramKind::PlantUml,
+                None,
+                Some(cache.path().to_path_buf()),
+            )
+            .expect("resolve the PlantUML cache path")
+        };
+        assert_eq!(
+            path,
+            cache
+                .path()
+                .join(crate::PLANTUML_JAR_VERSION)
+                .join("plantuml.jar")
+        );
+        for (key, expected) in jar_keys.into_iter().zip(original) {
+            assert_eq!(std::env::var_os(key), expected, "restored {key}");
+        }
+    }
+}
