@@ -117,8 +117,8 @@ class PlantUmlOfficialRenderer {
   }
 
   private prepareOutput() {
-    fs.rmSync(this.options.output, { recursive: true, force: true });
-    fs.mkdirSync(this.options.output, { recursive: true });
+    fs.mkdirSync(path.dirname(this.options.output), { recursive: true });
+    fs.mkdirSync(this.options.output);
   }
 
   private render(fileName: string, source: string) {

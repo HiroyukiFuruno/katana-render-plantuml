@@ -115,4 +115,15 @@ jobs:
 
       - name: Run independent PlantUML score
         if: runner.os == 'Linux'
-        run: just plantuml-compare-ci
+        run: |
+          just plantuml-reference-output "$RUNNER_TEMP/plantuml-official"
+          just plantuml-compare-ci 100 "$RUNNER_TEMP/plantuml-score" "$RUNNER_TEMP/plantuml-official/png"
+
+      - name: Save PlantUML reference and score evidence
+        if: runner.os == 'Linux' && always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plantuml-score-linux-x64
+          path: |
+            ${{ runner.temp }}/plantuml-official
+            ${{ runner.temp }}/plantuml-score/run.*/comparison

@@ -4,6 +4,7 @@ CARGO := "cargo"
 FIXTURES := "tests/fixtures/plantuml/official"
 
 PLANTUML_JAR_VERSION := "1.2026.10"
+PLANTUML_REFERENCE := FIXTURES + "/official-dark-v" + PLANTUML_JAR_VERSION
 PLANTUML_JAR_CHECKSUM := "fb9e2711a860400317106bcbeb37f57595e7d1803af3b9d7892241fa3d2bddb8"
 PLANTUML_MAVEN_ROOT := "https://repo.maven.apache.org/maven2/net/sourceforge/plantuml/plantuml-lgpl"
 PLANTUML_MAVEN_FALLBACK_ROOT := "https://maven-central.storage-download.googleapis.com/maven2/net/sourceforge/plantuml/plantuml-lgpl"
@@ -40,8 +41,13 @@ plantuml-install version=PLANTUML_JAR_VERSION output=PLANTUML_CACHE_JAR:
 plantuml-test: plantuml-install
     {{CARGO}} test --locked --all-targets
 
-plantuml-compare-ci min_score='100' output='tmp/plantuml-compare-ci': plantuml-install
-    bun run scripts/plantuml/verify-reference.ts "{{FIXTURES}}" "{{FIXTURES}}/official-dark-v{{PLANTUML_JAR_VERSION}}" "{{PLANTUML_JAR_VERSION}}" "{{PLANTUML_JAR_CHECKSUM}}"
+plantuml-reference-output output: plantuml-install
+    bun run scripts/plantuml/diagram-update.ts --fixtures "{{FIXTURES}}" --output "{{output}}/svg" --jar "{{PLANTUML_CACHE_JAR}}" --dark-mode
+    bun run scripts/plantuml/rasterize-reference.ts --input "{{output}}/svg" --output "{{output}}/png" --theme dark
+    bun run scripts/plantuml/verify-reference.ts "{{FIXTURES}}" "{{output}}/png" "{{PLANTUML_JAR_VERSION}}" "{{PLANTUML_JAR_CHECKSUM}}" --record-from "{{PLANTUML_CACHE_JAR}}" "{{output}}/svg"
+
+plantuml-compare-ci min_score='100' output='tmp/plantuml-compare-ci' reference=PLANTUML_REFERENCE: plantuml-install
+    bun run scripts/plantuml/verify-reference.ts "{{FIXTURES}}" "{{reference}}" "{{PLANTUML_JAR_VERSION}}" "{{PLANTUML_JAR_CHECKSUM}}"
     {{CARGO}} build --locked --bin plantuml
     @set -euo pipefail; \
       binary="${CARGO_TARGET_DIR:-target}/debug/plantuml"; \
@@ -51,4 +57,4 @@ plantuml-compare-ci min_score='100' output='tmp/plantuml-compare-ci': plantuml-i
       echo "PlantUML comparison output: $run_dir"; \
       bun run scripts/plantuml/fixture-render.ts --fixtures "{{FIXTURES}}" --output "$run_dir/rendered" --renderer "$binary"; \
       bun run scripts/plantuml/rasterize-reference.ts --input "$run_dir/rendered" --output "$run_dir/rendered-browser" --theme dark; \
-      bun run scripts/plantuml/reference-compare.ts --fixtures "{{FIXTURES}}" --official "{{FIXTURES}}/official-dark-v{{PLANTUML_JAR_VERSION}}" --katana "$run_dir/rendered-browser" --output "$run_dir/comparison" --min-score "{{min_score}}"
+      bun run scripts/plantuml/reference-compare.ts --fixtures "{{FIXTURES}}" --official "{{reference}}" --katana "$run_dir/rendered-browser" --output "$run_dir/comparison" --min-score "{{min_score}}"

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,20 +21,13 @@ function requireHash(filePath: string, expected: string) {
   }
 }
 
-const [fixtures, reference, version, jarSha256] = process.argv.slice(2);
+const [fixtures, reference, version, jarSha256, mode, jar, officialSvg] = process.argv.slice(2);
 if (!fixtures || !reference || !version || !jarSha256) {
   throw new Error("Expected fixture directory, reference directory, JAR version, and JAR SHA-256");
-}
-const provenance = JSON.parse(
-  fs.readFileSync(path.join(reference, "provenance.json"), "utf8"),
-) as ReferenceProvenance;
-if (provenance.plantuml.version !== version || provenance.plantuml.sha256 !== jarSha256) {
-  throw new Error("PlantUML reference provenance does not match the pinned JAR");
 }
 const rasterizer = fileURLToPath(
   import.meta.resolve("katana-render-validation/browser-legacy/rasterize-svg-dir"),
 );
-requireHash(rasterizer, provenance.rasterizer.portedSourceSha256);
 const inputs = listPlantUmlFixtures(fixtures);
 const sourceFiles = new Map(
   inputs.map((input) => [path.basename(input, path.extname(input)), input]),
@@ -41,6 +35,31 @@ const sourceFiles = new Map(
 if (sourceFiles.size !== inputs.length) {
   throw new Error("PlantUML fixture names must be unique");
 }
+const receiptPath = path.join(reference, "provenance.json");
+if (mode !== undefined) {
+  if (mode !== "--record-from" || !jar || !officialSvg) {
+    throw new Error("Expected --record-from, verified JAR, and official SVG directory");
+  }
+  requireHash(jar, jarSha256);
+  const receipt = {
+    plantuml: { version, sha256: jarSha256 },
+    platform: { system: process.platform, arch: process.arch },
+    javaVersion: execFileSync("java", ["--version"], { encoding: "utf8" }).split("\n")[0],
+    rasterizer: { portedSourceSha256: sha256(rasterizer), theme: "dark" },
+    fixtures: [...sourceFiles].map(([slug, input]) => ({
+      slug,
+      inputSha256: sha256(path.join(fixtures, input)),
+      officialSvgSha256: sha256(path.join(officialSvg, `${slug}.svg`)),
+      officialPngSha256: sha256(path.join(reference, `${slug}.png`)),
+    })),
+  };
+  fs.writeFileSync(receiptPath, JSON.stringify(receipt, null, 2) + "\n", { flag: "wx" });
+}
+const provenance = JSON.parse(fs.readFileSync(receiptPath, "utf8")) as ReferenceProvenance;
+if (provenance.plantuml.version !== version || provenance.plantuml.sha256 !== jarSha256) {
+  throw new Error("PlantUML reference provenance does not match the pinned JAR");
+}
+requireHash(rasterizer, provenance.rasterizer.portedSourceSha256);
 const remaining = new Set(sourceFiles.keys());
 for (const fixture of provenance.fixtures) {
   const input = sourceFiles.get(fixture.slug);
