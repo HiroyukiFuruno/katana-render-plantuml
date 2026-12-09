@@ -1,5 +1,5 @@
 use katana_render_plantuml::{DiagramKind, PLANTUML_JAR_VERSION, RuntimePathResolver};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 fn temp_path(name: &str) -> PathBuf {
@@ -12,22 +12,50 @@ fn cli() -> Command {
 
 fn installed_fixture_jar() -> Result<Option<PathBuf>, Box<dyn std::error::Error>> {
     let jar = RuntimePathResolver::resolve(DiagramKind::PlantUml, None)?;
-    if jar.is_file()
-        && Command::new("java")
-            .arg("-version")
-            .output()
-            .is_ok_and(|output| output.status.success())
-    {
-        return Ok(Some(jar));
+    let java_available = Command::new("java")
+        .arg("-version")
+        .output()
+        .is_ok_and(|output| output.status.success());
+    let required = std::env::var_os("KRR_PLANTUML_REQUIRE_FIXTURES").is_some();
+    fixture_jar(&jar, required, java_available).map_err(Into::into)
+}
+
+fn fixture_jar(
+    path: &Path,
+    required: bool,
+    java_available: bool,
+) -> Result<Option<PathBuf>, String> {
+    if path.is_file() && java_available {
+        return Ok(Some(path.to_path_buf()));
     }
-    if std::env::var_os("KRR_PLANTUML_REQUIRE_FIXTURES").is_some() {
+    if required {
         return Err(format!(
             "installed PlantUML {} JAR and Java 21 are required",
             PLANTUML_JAR_VERSION
-        )
-        .into());
+        ));
     }
     Ok(None)
+}
+
+#[test]
+fn cli_fixture_availability_allows_an_offline_missing_jar() -> Result<(), Box<dyn std::error::Error>>
+{
+    let directory = tempfile::tempdir()?;
+    assert_eq!(
+        fixture_jar(&directory.path().join("missing.jar"), false, false)?,
+        None
+    );
+    Ok(())
+}
+
+#[test]
+fn cli_fixture_availability_requires_a_missing_jar_when_forced()
+-> Result<(), Box<dyn std::error::Error>> {
+    let directory = tempfile::tempdir()?;
+    let error = fixture_jar(&directory.path().join("missing.jar"), true, true)
+        .expect_err("required fixtures must reject a missing JAR");
+    assert!(error.contains("PlantUML") && error.contains("Java 21"));
+    Ok(())
 }
 
 #[test]
