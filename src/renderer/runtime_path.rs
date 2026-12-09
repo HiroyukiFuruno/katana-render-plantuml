@@ -35,6 +35,7 @@ impl RuntimePathResolver {
 #[cfg(test)]
 mod tests {
     use super::RuntimePathResolver;
+    use crate::markdown::plantuml_renderer::test_support::{env_guard, EnvOverride};
     use crate::renderer::api::{DiagramKind, RenderError};
 
     #[test]
@@ -53,14 +54,22 @@ mod tests {
     }
 
     #[test]
-    fn plantuml_cache_resolves_the_pinned_jar_under_the_requested_root() {
+    fn plantuml_cache_root_uses_the_versioned_jar_path() -> Result<(), String> {
+        let _guard = env_guard()?;
+        let jar_keys = ["KRR_PLANTUML_JAR", "KDR_PLANTUML_JAR", "PLANTUML_JAR"];
+        let original = jar_keys.map(std::env::var_os);
         let cache = tempfile::tempdir().expect("temporary cache root");
-        let path = RuntimePathResolver::resolve_with_plantuml_cache_dir(
-            DiagramKind::PlantUml,
-            None,
-            Some(cache.path().to_path_buf()),
-        )
-        .expect("PlantUML cache path");
+        let path = {
+            let _krr_jar = EnvOverride::unset(jar_keys[0]);
+            let _kdr_jar = EnvOverride::unset(jar_keys[1]);
+            let _plantuml_jar = EnvOverride::unset(jar_keys[2]);
+            RuntimePathResolver::resolve_with_plantuml_cache_dir(
+                DiagramKind::PlantUml,
+                None,
+                Some(cache.path().to_path_buf()),
+            )
+            .map_err(|error| format!("resolve PlantUML cache path: {error:?}"))?
+        };
         assert_eq!(
             path,
             cache
@@ -68,5 +77,9 @@ mod tests {
                 .join(crate::PLANTUML_JAR_VERSION)
                 .join("plantuml.jar")
         );
+        for (key, expected) in jar_keys.into_iter().zip(original) {
+            assert_eq!(std::env::var_os(key), expected, "restored {key}");
+        }
+        Ok(())
     }
 }
