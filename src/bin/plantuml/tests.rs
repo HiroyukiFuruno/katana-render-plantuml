@@ -100,7 +100,7 @@ fn markdown_extraction_handles_fences_and_plain_sources() {
         "```mermaid\nA-->B\n```"
     );
     assert!(MermaidMarkdownOps::starts_block("``plantuml", &["plantuml"]).is_none());
-    assert_eq!(MermaidMarkdownOps::ends_block("~~~", b'~', 3), true);
+    assert!(MermaidMarkdownOps::ends_block("~~~", b'~', 3));
     let fence = MarkdownFence {
         language: None,
         marker: b'`',
