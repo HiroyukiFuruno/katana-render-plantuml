@@ -1,0 +1,78 @@
+{
+  "sourceCommit": "805d199265c015b515af11f3e5db640a59203d04",
+  "previousReferenceCommit": "e308efc0",
+  "plantuml": {
+    "version": "1.2026.10",
+    "sha256": "fb9e2711a860400317106bcbeb37f57595e7d1803af3b9d7892241fa3d2bddb8"
+  },
+  "platform": {
+    "system": "Darwin",
+    "arch": "arm64"
+  },
+  "javaVersion": "openjdk version \"27.0.1.1\" 2026-11-17",
+  "graphvizVersion": "dot - graphviz version 16.1.2 (20261121.0218)",
+  "playwrightVersion": "1.65.2",
+  "chromiumVersion": "159.0.8154.6",
+  "rasterizer": {
+    "originCommit": "fb7a625dce7a411e3731d7cb2198714b27f67a14",
+    "source": "scripts/mermaid/rasterize-svg-dir.ts",
+    "portedSourceSha256": "46f96fc62ee5a71e2e179daf56879928798374a295eccd1c59a246eb09817b24",
+    "theme": "dark"
+  },
+  "fixtures": [
+    {
+      "slug": "01-sequence",
+      "inputSha256": "00331d954cff298aa52b08e3280275b6a2807cd76d7f0ae5656f4cc296b9cb47",
+      "officialSvgSha256": "0711bc57fa22bbd7a2f2a8af33d5194640a58742a222682e9a799457fa439817",
+      "officialPngSha256": "e54979f3e46e4e464fdeae0e90304d6b32b16b200846693a38eae5ffaaf6218b"
+    },
+    {
+      "slug": "02-use-case",
+      "inputSha256": "a551acd45a8226f7677c881c9a5cfe2e9706d0df8c171e5feba81b9375e3e663",
+      "officialSvgSha256": "2c4258b8c4595a684abf4c314c23f37ae44d73ebcee7981d63e09858a8bb2113",
+      "officialPngSha256": "a52f0622945f6e661b18ba95b25c82f97319eff9eaccd66ab3b19495acfa834c"
+    },
+    {
+      "slug": "03-class",
+      "inputSha256": "a381045306a819f25ca77c4e8518b8cf4f5dcf259299f7efdd1a4ead5f8ad93c",
+      "officialSvgSha256": "09b653ea158fbbe7f8e815d6b0d003a91d882913d153f925364a1bc3fe9104a3",
+      "officialPngSha256": "7036546924112bda6d2cdac88d433c489f53ae4b8a72b275eb82b9425e62b492"
+    },
+    {
+      "slug": "04-object",
+      "inputSha256": "d1526ee2a1bd3b99eff9e62f98d337e614582665d403929913086b97f72a7fe5",
+      "officialSvgSha256": "024e6ffa0c286d66cb791a1e1ce6413959bba84133967f9f10e7207b7692f654",
+      "officialPngSha256": "249b6e3b0ca27cae9177b32d954b3998528444157f12b5aa6c9bfb006702a64b"
+    },
+    {
+      "slug": "05-activity",
+      "inputSha256": "32f0fde955c0acbe1255eb64b760279d841afbe47946c7e2c703547d4bb97f2e",
+      "officialSvgSha256": "cc8ac4335442b0c36e8d47da3c9c714e918009c149dc13e137d36f3877156efb",
+      "officialPngSha256": "742c6a3c82d809dae1fb2a9b95b1016a8cc1b81837ac093d2e6f224ed411046c"
+    },
+    {
+      "slug": "06-component",
+      "inputSha256": "22de715d2e09e633af44f11d8b4d68e1a67ad50b1f5fc5debf4d17e0c2647361",
+      "officialSvgSha256": "7bb4b2c413a46a84257410e8929b5d188869edde729107cde2eae91f3ff1364c",
+      "officialPngSha256": "071e283c1abe488f22090259ba370c289f8bb015b06d72280c9fa84b032a10c8"
+    },
+    {
+      "slug": "07-deployment",
+      "inputSha256": "618330a0ce2469ba47892a19cd40bb7db697016289518b9fe6b90bbdbf7b12fb",
+      "officialSvgSha256": "e58125b18ef3f8463ad438447b3c895b27f85be47bfcb6b4bec311d7c96edcb3",
+      "officialPngSha256": "497f7d8be69b0270f62e7712ff8167c7a12630ea510531a2049909cf714e3589"
+    },
+    {
+      "slug": "08-state",
+      "inputSha256": "8fc900426da0052a943d956af2a6ee9ae59c6980e922cd666db21569cec00e0f",
+      "officialSvgSha256": "9fe7aa423f4cd55e43335db0456f70ab153e41e5e9b40886f00eb0032271738c",
+      "officialPngSha256": "75ee26deeb14738693d980cd7bededf4413ed8379c7bdbe7e004b111cde94e2e"
+    },
+    {
+      "slug": "09-timing",
+      "inputSha256": "ac91c2f33c30e908c844933a457269fc97578467200bc9168c28f71c55f1c50d",
+      "officialSvgSha256": "e9bcad32a0eab98cf4777319a809cb9222a9fbd479f7a30c6a7f956fd8e82ff1",
+      "officialPngSha256": "03ffb350f261cac3cfaf55bf5fa296af0b01e5dc3da254135b853ec59b792e24"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "katana-render-plantuml-validation",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "katana-render-validation": "github:HiroyukiFuruno/katana-render-validation#f9b605585dc7249e4c1c67e6c47d17e7cfa6fc86"
+  }
+}
