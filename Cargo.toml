@@ -3,9 +3,10 @@ name = "katana-render-plantuml"
 version = "0.4.26"
 edition = "2024"
 rust-version = "1.96.0"
+description = "PlantUML rendering and SVG output through the JVM for KatanA"
 license = "MIT"
 repository = "https://github.com/HiroyukiFuruno/katana-render-plantuml"
-publish = false
+publish = ["crates-io"]
 
 [workspace]
 resolver = "2"
@@ -28,8 +29,8 @@ path = "tests/plantuml_renderer.rs"
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }
-katana-render-contract = { git = "https://github.com/HiroyukiFuruno/katana-render-contract.git", rev = "b2b18c2090f3b1c7e84df46fecc5a1bc0926ce2c" }
-katana-render-support = { git = "https://github.com/HiroyukiFuruno/katana-render-support.git", rev = "c9f13dbc11be213bb6b411161720f46028ff8468" }
+katana-render-contract = "=0.1.0"
+katana-render-support = "=0.1.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
