@@ -8,6 +8,11 @@ use jni::{InitArgsBuilder, JNIVersion, JavaVM};
 use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard};
 
+/* WHY: CoreTextを先に使う場合も、JDKの書体照会に必要なAppKitを起動時に読み込む。 */
+#[cfg(target_os = "macos")]
+#[link(name = "AppKit", kind = "framework")]
+unsafe extern "C" {}
+
 static PLANTUML_JVM: Mutex<Option<PlantUmlJvm>> = Mutex::new(None);
 
 pub(crate) struct PlantUmlJvmRuntimeOps;
