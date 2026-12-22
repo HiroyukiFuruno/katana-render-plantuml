@@ -27,7 +27,7 @@ jobs:
     steps:
       - id: local
         continue-on-error: true
-        uses: HiroyukiFuruno/katana-render-validation/.github/actions/macos-proof@ae8a1a07dc6da8df1dd55e97d4a3bd9c92efe5e8
+        uses: HiroyukiFuruno/katana-render-validation/.github/actions/macos-proof@a3c8cca58277fb7da4695024fbe66a2b2d737046
         with:
           token: ${{ github.token }}
 
@@ -57,12 +57,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install Temurin 21
+      - name: Install Temurin 25
         if: *run-tests
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "25"
 
       - name: Install Rust toolchain
         if: *run-tests
